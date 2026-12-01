@@ -1,0 +1,15 @@
+services:
+  ledger-api:
+    build: .
+    image: ledger-api:local
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      Ledger__DefaultCurrency: ${DEFAULT_CURRENCY:-EUR}
+      Ledger__WarningThreshold: ${WARNING_THRESHOLD:-0.8}
+    volumes:
+      - ledger-data:/data
+    restart: unless-stopped
+
+volumes:
+  ledger-data:

@@ -1,7 +1,15 @@
 using System.Text.Json.Serialization;
+using Ledger.Api;
 using Ledger.Api.Data;
 using Ledger.Api.Endpoints;
 using Ledger.Api.Services;
+
+// `dotnet Ledger.Api.dll --healthcheck` probes the running server; used by the Docker HEALTHCHECK
+// because the slim ASP.NET image ships without curl or wget.
+if (args.Contains("--healthcheck"))
+{
+    return await HealthProbe.RunAsync(Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS") ?? "8080");
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,6 +66,7 @@ app.MapBudgetEndpoints();
 app.MapReportEndpoints();
 
 await app.RunAsync();
+return 0;
 
 /// <summary>Entry point marker used by WebApplicationFactory in the tests.</summary>
 public partial class Program;

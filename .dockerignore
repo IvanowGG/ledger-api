@@ -1,0 +1,13 @@
+**/bin
+**/obj
+**/*.db*
+tests
+docs
+.git
+.github
+.vs
+.claude
+CLAUDE.md
+AGENTS.md
+*.md
+.env
