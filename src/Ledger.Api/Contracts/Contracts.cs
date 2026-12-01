@@ -57,9 +57,33 @@ public sealed record TransactionResponse(
     string Currency,
     DateOnly Date,
     string Description,
-    string? Notes);
+    string? Notes,
+    [property: Description("Set when this transaction is one leg of a transfer.")] Guid? TransferId);
 
 public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount, int TotalPages);
+
+// ---------- transfers ----------
+
+public sealed record TransferRequest(
+    [property: Range(1, int.MaxValue)] int FromAccountId,
+    [property: Range(1, int.MaxValue)] int ToAccountId,
+    [property: Range(typeof(decimal), "0.01", "1000000000", ErrorMessage = "Amount must be between 0.01 and 1,000,000,000.")]
+    decimal Amount,
+    DateOnly Date,
+    [property: Required, StringLength(200, MinimumLength = 1)] string Description);
+
+public sealed record TransferResponse(
+    Guid Id,
+    int FromAccountId,
+    string FromAccountName,
+    int ToAccountId,
+    string ToAccountName,
+    decimal Amount,
+    string Currency,
+    DateOnly Date,
+    string Description,
+    int OutgoingTransactionId,
+    int IncomingTransactionId);
 
 // ---------- budgets ----------
 

@@ -30,7 +30,7 @@ public sealed class SpendingService(LedgerDbContext db, IOptions<LedgerOptions> 
     {
         var rows = await db.Transactions
             .AsNoTracking()
-            .Where(t => t.Date >= from && t.Date <= to && t.Account!.Currency == currency)
+            .Where(t => t.Date >= from && t.Date <= to && t.Account!.Currency == currency && t.TransferId == null)
             .GroupBy(t => new { t.CategoryId, t.Date.Year, t.Date.Month, t.Type })
             .Select(g => new
             {

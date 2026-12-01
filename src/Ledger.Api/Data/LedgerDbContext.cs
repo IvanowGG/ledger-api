@@ -44,6 +44,7 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
             transaction.HasIndex(t => t.Date);
             transaction.HasIndex(t => new { t.AccountId, t.Date });
             transaction.HasIndex(t => new { t.CategoryId, t.Date });
+            transaction.HasIndex(t => t.TransferId);
         });
 
         modelBuilder.Entity<Budget>(budget =>

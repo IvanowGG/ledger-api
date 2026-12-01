@@ -57,6 +57,13 @@ public sealed class Transaction
     public DateOnly Date { get; set; }
     public required string Description { get; set; }
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// Set on both legs of a transfer between accounts. Transfers move money but are
+    /// neither spending nor income, so budgets and reports ignore them.
+    /// </summary>
+    public Guid? TransferId { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }
 

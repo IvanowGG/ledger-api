@@ -134,6 +134,9 @@ namespace Ledger.Api.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("TransferId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -142,6 +145,8 @@ namespace Ledger.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Date");
+
+                    b.HasIndex("TransferId");
 
                     b.HasIndex("AccountId", "Date");
 

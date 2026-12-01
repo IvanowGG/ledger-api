@@ -85,7 +85,8 @@ public static class TransactionEndpoints
             t.Account.Currency,
             t.Date,
             t.Description,
-            t.Notes));
+            t.Notes,
+            t.TransferId));
 
     private static async Task<Results<Ok<PagedResponse<TransactionResponse>>, ValidationProblem>> ListAsync(
         LedgerDbContext db, [AsParameters] TransactionFilter filter, CancellationToken ct)
@@ -190,6 +191,10 @@ public static class TransactionEndpoints
         {
             return Problems.NotFound("Transaction", id);
         }
+        if (transaction.TransferId is { } transferId)
+        {
+            return TransferLegConflict(transferId);
+        }
         if (await ValidateAsync(request, db, ct) is { } invalid)
         {
             return invalid;
@@ -210,9 +215,21 @@ public static class TransactionEndpoints
     private static async Task<Results<NoContent, ProblemHttpResult>> DeleteAsync(
         int id, LedgerDbContext db, CancellationToken ct)
     {
-        var deleted = await db.Transactions.Where(t => t.Id == id).ExecuteDeleteAsync(ct);
-        return deleted == 0 ? Problems.NotFound("Transaction", id) : TypedResults.NoContent();
+        var transferId = await db.Transactions.Where(t => t.Id == id).Select(t => new { t.TransferId }).SingleOrDefaultAsync(ct);
+        if (transferId is null)
+        {
+            return Problems.NotFound("Transaction", id);
+        }
+        if (transferId.TransferId is { } transfer)
+        {
+            return TransferLegConflict(transfer);
+        }
+        await db.Transactions.Where(t => t.Id == id).ExecuteDeleteAsync(ct);
+        return TypedResults.NoContent();
     }
+
+    private static ProblemHttpResult TransferLegConflict(Guid transferId) =>
+        Problems.Conflict($"This transaction is part of transfer {transferId}. Use /api/transfers/{transferId} instead.");
 
     /// <summary>Business rules that need the database: references exist and kinds match.</summary>
     private static async Task<ValidationProblem?> ValidateAsync(TransactionRequest request, LedgerDbContext db, CancellationToken ct)
