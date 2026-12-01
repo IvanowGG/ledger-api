@@ -36,8 +36,9 @@ public static class AccountEndpoints
             x.Account.Name,
             x.Account.Type,
             x.Account.Currency,
-            x.Account.OpeningBalanceMinor / (decimal)Money.Scale,
-            (x.Account.OpeningBalanceMinor + x.Income - x.Expenses) / (decimal)Money.Scale,
+            // Money.FromMinor runs client-side (top-level projection), so SQLite never does decimal math.
+            Money.FromMinor(x.Account.OpeningBalanceMinor),
+            Money.FromMinor(x.Account.OpeningBalanceMinor + x.Income - x.Expenses),
             x.Count,
             x.Account.CreatedAt));
 

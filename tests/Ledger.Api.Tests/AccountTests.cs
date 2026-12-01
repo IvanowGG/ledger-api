@@ -44,6 +44,16 @@ public sealed class AccountTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Money_is_serialised_without_floating_point_artifacts()
+    {
+        var account = await _api.CreateAccountAsync(openingBalance: 1000m);
+        var json = await _api.Http.GetStringAsync($"/api/accounts/{account.Id}", TestContext.Current.CancellationToken);
+
+        Assert.Contains("\"openingBalance\":1000,", json, StringComparison.Ordinal);
+        Assert.Contains("\"balance\":1000,", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Create_validates_input()
     {
         var response = await _api.PostAsync("/api/accounts", new { name = "", type = "Cash", currency = "eur", openingBalance = 1.234m });
