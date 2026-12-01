@@ -14,9 +14,10 @@ dist/
 
 # data & secrets
 *.db
+*.db-journal
 *.db-shm
 *.db-wal
-data/
+/data/
 .env
 .env.*
 !.env.example
