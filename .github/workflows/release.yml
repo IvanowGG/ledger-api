@@ -72,7 +72,8 @@ jobs:
             found { print }
           ' CHANGELOG.md > RELEASE_NOTES.md
           if [ ! -s RELEASE_NOTES.md ]; then echo "Release ${GITHUB_REF_NAME}" > RELEASE_NOTES.md; fi
-          printf '\n**Docker image:** `ghcr.io/%s:%s`\n' "${GITHUB_REPOSITORY,,}" "$version" >> RELEASE_NOTES.md
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${version}"
+          printf '\n**Docker image:** %s%s%s\n' '`' "$image" '`' >> RELEASE_NOTES.md
       - uses: softprops/action-gh-release@v3
         with:
           body_path: RELEASE_NOTES.md
