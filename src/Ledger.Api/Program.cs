@@ -32,8 +32,9 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Info.Title = "Ledger API";
+        document.Info.Version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
         document.Info.Description =
-            "Personal finance API: accounts, categories, transactions, monthly budgets with alerts, and reports.";
+            "Personal finance API: accounts, categories, transactions, transfers, monthly budgets with alerts, and reports.";
         return Task.CompletedTask;
     }));
 builder.Services.AddHealthChecks().AddDbContextCheck<LedgerDbContext>("database");

@@ -28,6 +28,12 @@ GET {{host}}/api/transactions?from=2026-11-01&to=2026-11-30&type=Expense&page=1&
 ### Export CSV
 GET {{host}}/api/transactions/export.csv?from=2026-11-01&to=2026-11-30
 
+### Transfer between accounts
+POST {{host}}/api/transfers
+Content-Type: application/json
+
+{ "fromAccountId": 1, "toAccountId": 2, "amount": 200, "date": "2026-11-20", "description": "Pay off card" }
+
 ### Create a budget
 POST {{host}}/api/budgets
 Content-Type: application/json

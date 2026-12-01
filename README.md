@@ -2,7 +2,7 @@
 
 # 💶 Ledger API
 
-**A personal finance REST API on ASP.NET Core 10 minimal APIs: accounts, categories, transactions,<br>monthly budgets with over-budget alerts, and spending reports with CSV export.**
+**A personal finance REST API on ASP.NET Core 10 minimal APIs: accounts, categories, transactions, transfers,<br>monthly budgets with over-budget alerts, and spending reports with CSV export.**
 
 [![CI](https://github.com/OWNER/ledger-api/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ledger-api/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/OWNER/ledger-api?sort=semver)](https://github.com/OWNER/ledger-api/releases)
@@ -21,6 +21,7 @@
 - **Accounts** (checking, savings, credit card, cash, investment) with a **live balance**: opening balance plus income minus expenses, computed in SQL.
 - **Categories** for expenses and income, with optional colours.
 - **Transactions**: full CRUD with filters (date range, account, category, type, free-text search), paging, and **CSV export**. Exported fields are RFC 4180 quoted and protected against spreadsheet formula injection.
+- **Transfers** between accounts in the same currency. Each transfer is stored as two linked transactions, so balances stay correct, and budgets and reports ignore it because it is neither spending nor income.
 - **Monthly budgets** per expense category, showing spent, remaining and percentage used, with an **`Ok` / `Warning` / `Over`** status.
 - **Over-budget alerts** (`/api/budgets/alerts`) with readable messages, sorted by urgency.
 - **Reports**: income, expenses and net per month; totals and shares per category; a category-by-month matrix (JSON or CSV).
@@ -115,6 +116,20 @@ id,date,account,category,type,amount,currency,description,notes
 2,2026-11-03,Main,Groceries,Expense,-84.35,EUR,"Weekly shop, ""Lidl""",
 ```
 
+**Move money between accounts**
+
+```bash
+curl -X POST http://localhost:8080/api/transfers -H "Content-Type: application/json"   -d '{"fromAccountId":1,"toAccountId":2,"amount":200,"date":"2026-11-20","description":"Pay off card"}'
+```
+
+```json
+{
+  "id": "01a22f93-19a1-758a-ac66-9a449fc463cf", "fromAccountId": 1, "fromAccountName": "Main account",
+  "toAccountId": 2, "toAccountName": "Credit card", "amount": 200, "currency": "EUR",
+  "date": "2026-11-20", "description": "Pay off card", "outgoingTransactionId": 10, "incomingTransactionId": 11
+}
+```
+
 **Errors** are problem details:
 
 ```json
@@ -135,6 +150,7 @@ Full interactive reference: **`/swagger`**. Raw OpenAPI 3.1 document: **`/openap
 | Accounts | `GET/POST /api/accounts`, `GET/PUT/DELETE /api/accounts/{id}` (delete returns `409` while transactions exist) |
 | Categories | `GET /api/categories?kind=Expense`, `POST`, `GET/PUT/DELETE /api/categories/{id}` |
 | Transactions | `GET /api/transactions?from&to&accountId&categoryId&type&search&page&pageSize`, `POST`, `GET/PUT/DELETE /api/transactions/{id}`, `GET /api/transactions/export.csv?...` |
+| Transfers | `GET/POST /api/transfers`, `GET/DELETE /api/transfers/{id}` (deletes both legs; legs can't be edited via `/api/transactions`, `409`) |
 | Budgets | `GET /api/budgets?month=yyyy-MM`, `POST`, `GET/PUT/DELETE /api/budgets/{id}`, `GET /api/budgets/alerts?month=yyyy-MM` |
 | Reports | `GET /api/reports/monthly?from=yyyy-MM&to=yyyy-MM&currency=EUR`, `GET /api/reports/categories?from=yyyy-MM-dd&to=yyyy-MM-dd&type=Expense`, `GET /api/reports/category-months?from&to` (`.csv` variant too) |
 | System | `GET /health`, `GET /openapi/v1.json`, `GET /swagger` |
@@ -176,7 +192,7 @@ src/Ledger.Api/
 ├── Contracts/                 # request/response records with validation attributes
 ├── Endpoints/                 # one static class per feature (MapGroup + TypedResults)
 │   ├── AccountEndpoints.cs    ├── CategoryEndpoints.cs   ├── TransactionEndpoints.cs
-│   ├── BudgetEndpoints.cs     ├── ReportEndpoints.cs
+│   ├── TransferEndpoints.cs   ├── BudgetEndpoints.cs     ├── ReportEndpoints.cs
 │   └── Problems.cs, Csv.cs, BadRequestExceptionHandler.cs
 ├── Services/SpendingService.cs  # SQL GROUP BY (category, month, type) shared by budgets and reports
 └── HealthProbe.cs             # `--healthcheck` mode for the container
@@ -195,7 +211,7 @@ Design notes:
 ```bash
 dotnet build -warnaserror        # analyzers + code style enforced, warnings are errors
 dotnet format --verify-no-changes
-dotnet test                      # 66 xUnit tests (Microsoft.Testing.Platform)
+dotnet test                      # 71 xUnit tests (Microsoft.Testing.Platform)
 dotnet test -- --coverage --coverage-output-format cobertura
 dotnet tool restore && dotnet ef migrations add <Name> -p src/Ledger.Api -o Data/Migrations
 ```
@@ -206,7 +222,7 @@ CI runs the format check, a warnings-as-errors build, the tests with coverage, a
 
 - [ ] Authentication (JWT or API keys) and multiple users
 - [ ] Recurring transactions (rent, subscriptions)
-- [ ] Transfers between accounts
+- [x] Transfers between accounts (v1.1.0)
 - [ ] CSV/OFX bank statement import
 - [ ] Multi-currency reports with exchange rates
 - [ ] PostgreSQL provider option

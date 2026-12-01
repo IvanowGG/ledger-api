@@ -145,12 +145,14 @@ public sealed class AccountTests : IAsyncLifetime
         var document = await _api.Http.GetFromJsonAsync<OpenApiDocument>("/openapi/v1.json", TestContext.Current.CancellationToken);
         Assert.NotNull(document);
         Assert.Equal("Ledger API", document.Info.Title);
+        Assert.Equal("1.1.0", document.Info.Version);
+        Assert.Contains("/api/transfers", document.Paths.Keys);
         Assert.Contains("/api/transactions/export.csv", document.Paths.Keys);
         Assert.Contains("/api/budgets/alerts", document.Paths.Keys);
         Assert.Contains("/api/reports/category-months", document.Paths.Keys);
     }
 
-    private sealed record OpenApiInfo(string Title);
+    private sealed record OpenApiInfo(string Title, string Version);
 
     private sealed record OpenApiDocument(OpenApiInfo Info, Dictionary<string, object> Paths);
 }
