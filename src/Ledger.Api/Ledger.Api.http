@@ -37,6 +37,8 @@ Content-Type: application/json
 ### Alerts
 GET {{host}}/api/budgets/alerts?month=2026-11
 
-### Reports
+### Monthly report
 GET {{host}}/api/reports/monthly?from=2026-06&to=2026-11
+
+### Category report
 GET {{host}}/api/reports/categories?from=2026-11-01&to=2026-11-30
