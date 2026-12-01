@@ -4,8 +4,8 @@
 
 **A personal finance REST API on ASP.NET Core 10 minimal APIs: accounts, categories, transactions, transfers,<br>monthly budgets with over-budget alerts, and spending reports with CSV export.**
 
-[![CI](https://github.com/OWNER/ledger-api/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ledger-api/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/OWNER/ledger-api?sort=semver)](https://github.com/OWNER/ledger-api/releases)
+[![CI](https://github.com/IvanowGG/ledger-api/actions/workflows/ci.yml/badge.svg)](https://github.com/IvanowGG/ledger-api/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/IvanowGG/ledger-api?sort=semver)](https://github.com/IvanowGG/ledger-api/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![EF Core](https://img.shields.io/badge/EF%20Core-SQLite-003B57?logo=sqlite&logoColor=white)
@@ -34,7 +34,7 @@
 ## Quick start
 
 ```bash
-git clone https://github.com/OWNER/ledger-api.git && cd ledger-api
+git clone https://github.com/IvanowGG/ledger-api.git && cd ledger-api
 docker compose up -d --build              # API on http://localhost:8080
 scripts/seed-demo.sh http://localhost:8080   # optional: load a month of demo data
 ```
@@ -46,8 +46,8 @@ Then open <http://localhost:8080/swagger>.
 | Option | How |
 | --- | --- |
 | **Docker Compose** | `cp .env.example .env` (optional), then `docker compose up -d --build`. Data is kept in the `ledger-data` volume. |
-| **Docker image** | `docker run -d -p 8080:8080 -v ledger-data:/data ghcr.io/OWNER/ledger-api:latest` |
-| **Release zip** | Download `ledger-api-vX.Y.Z.zip` from [Releases](https://github.com/OWNER/ledger-api/releases) and run `dotnet Ledger.Api.dll` (needs the ASP.NET Core 10 runtime). |
+| **Docker image** | `docker run -d -p 8080:8080 -v ledger-data:/data ghcr.io/ivanowgg/ledger-api:latest` |
+| **Release zip** | Download `ledger-api-vX.Y.Z.zip` from [Releases](https://github.com/IvanowGG/ledger-api/releases) and run `dotnet Ledger.Api.dll` (needs the ASP.NET Core 10 runtime). |
 | **From source** | `dotnet run --project src/Ledger.Api` (.NET 10 SDK). Listens on <http://localhost:5032>. |
 
 ## Usage
