@@ -128,7 +128,8 @@ public static class TransactionEndpoints
             .ToListAsync(ct);
 
         var csv = new StringBuilder();
-        csv.AppendLine("id,date,account,category,type,amount,currency,description,notes");
+        // Always "\n" line endings, independent of the server OS.
+        csv.Append("id,date,account,category,type,amount,currency,description,notes\n");
         foreach (var t in rows)
         {
             csv.AppendJoin(',',

@@ -108,8 +108,8 @@ public static class BudgetEndpoints
                 b.PercentUsed,
                 b.Status,
                 b.Status == BudgetState.Over
-                    ? $"{b.CategoryName} is over budget by {-b.Remaining:0.00} {spending.DefaultCurrency} ({b.PercentUsed}% used)."
-                    : $"{b.CategoryName} has used {b.PercentUsed}% of its budget; {b.Remaining:0.00} {spending.DefaultCurrency} left."))
+                    ? $"{b.CategoryName} is over budget by {-b.Remaining:0.00} {spending.DefaultCurrency} ({b.PercentUsed:0.#}% used)."
+                    : $"{b.CategoryName} has used {b.PercentUsed:0.#}% of its budget; {b.Remaining:0.00} {spending.DefaultCurrency} left."))
             .ToList();
         return TypedResults.Ok(alerts);
     }
