@@ -23,6 +23,7 @@
 - **Transactions**: full CRUD with filters (date range, account, category, type, free-text search), paging, and **CSV export**. Exported fields are RFC 4180 quoted and protected against spreadsheet formula injection.
 - **Transfers** between accounts in the same currency. Each transfer is stored as two linked transactions, so balances stay correct, and budgets and reports ignore it because it is neither spending nor income.
 - **Monthly budgets** per expense category, showing spent, remaining and percentage used, with an **`Ok` / `Warning` / `Over`** status.
+- **Budget rollover**: `POST /api/budgets/copy?from=2026-03&to=2026-04` copies a month's budgets and skips categories that are already set.
 - **Over-budget alerts** (`/api/budgets/alerts`) with readable messages, sorted by urgency.
 - **Reports**: income, expenses and net per month; totals and shares per category; a category-by-month matrix (JSON or CSV).
 - **Correct money handling**: amounts are stored as integer **minor units** (cents), so sums never pick up floating-point errors, and inputs with more than two decimals are rejected.
@@ -151,7 +152,7 @@ Full interactive reference: **`/swagger`**. Raw OpenAPI 3.1 document: **`/openap
 | Categories | `GET /api/categories?kind=Expense`, `POST`, `GET/PUT/DELETE /api/categories/{id}` |
 | Transactions | `GET /api/transactions?from&to&accountId&categoryId&type&search&page&pageSize`, `POST`, `GET/PUT/DELETE /api/transactions/{id}`, `GET /api/transactions/export.csv?...` |
 | Transfers | `GET/POST /api/transfers`, `GET/DELETE /api/transfers/{id}` (deletes both legs; legs can't be edited via `/api/transactions`, `409`) |
-| Budgets | `GET /api/budgets?month=yyyy-MM`, `POST`, `GET/PUT/DELETE /api/budgets/{id}`, `GET /api/budgets/alerts?month=yyyy-MM` |
+| Budgets | `GET /api/budgets?month=yyyy-MM`, `POST`, `GET/PUT/DELETE /api/budgets/{id}`, `GET /api/budgets/alerts?month=yyyy-MM`, `POST /api/budgets/copy?from=yyyy-MM&to=yyyy-MM` |
 | Reports | `GET /api/reports/monthly?from=yyyy-MM&to=yyyy-MM&currency=EUR`, `GET /api/reports/categories?from=yyyy-MM-dd&to=yyyy-MM-dd&type=Expense`, `GET /api/reports/category-months?from&to` (`.csv` variant too) |
 | System | `GET /health`, `GET /openapi/v1.json`, `GET /swagger` |
 
@@ -211,7 +212,7 @@ Design notes:
 ```bash
 dotnet build -warnaserror        # analyzers + code style enforced, warnings are errors
 dotnet format --verify-no-changes
-dotnet test                      # 71 xUnit tests (Microsoft.Testing.Platform)
+dotnet test                      # 75 xUnit tests (Microsoft.Testing.Platform)
 dotnet test -- --coverage --coverage-output-format cobertura
 dotnet tool restore && dotnet ef migrations add <Name> -p src/Ledger.Api -o Data/Migrations
 ```

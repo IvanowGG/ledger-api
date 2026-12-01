@@ -40,6 +40,9 @@ Content-Type: application/json
 
 { "categoryId": 1, "month": "2026-11", "limit": 300 }
 
+### Copy budgets to the next month
+POST {{host}}/api/budgets/copy?from=2026-11&to=2026-12
+
 ### Alerts
 GET {{host}}/api/budgets/alerts?month=2026-11
 

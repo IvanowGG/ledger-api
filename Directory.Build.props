@@ -10,7 +10,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- CS1591: missing XML docs on every public member is too noisy for an app. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>Ivailo Ivanov</Authors>
     <Copyright>Copyright (c) 2026 Ivailo Ivanov</Copyright>
   </PropertyGroup>

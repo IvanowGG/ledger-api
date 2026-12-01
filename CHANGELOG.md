@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
+### Added
+
+- `POST /api/budgets/copy?from=yyyy-MM&to=yyyy-MM` copies a month's budgets to another month. Categories that already have a budget there are skipped and counted in the response.
+
+### Changed
+
+- Release workflow: release-notes step passes actionlint/shellcheck cleanly.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
@@ -38,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 66 xUnit v3 tests (WebApplicationFactory integration tests and unit tests).
 - GitHub Actions for CI (format, build, tests, Docker) and tagged releases (GHCR image + zip).
 
-[Unreleased]: https://github.com/OWNER/ledger-api/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/OWNER/ledger-api/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/OWNER/ledger-api/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/OWNER/ledger-api/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/OWNER/ledger-api/releases/tag/v1.0.0
