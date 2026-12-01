@@ -10,7 +10,7 @@ COPY src/ src/
 RUN dotnet publish src/Ledger.Api/Ledger.Api.csproj -c Release -o /app --no-restore /p:UseAppHost=false
 
 # ---- runtime (non-root "app" user from the base image) ----
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 RUN mkdir -p /data && chown app:app /data
 COPY --from=build /app ./
