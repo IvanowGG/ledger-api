@@ -111,6 +111,12 @@ public sealed record BudgetResponse(
     [property: Description("Spent as a percentage of the limit, rounded to one decimal.")] decimal PercentUsed,
     [property: Description("Ok below 80%, Warning from 80%, Over above 100%.")] BudgetState Status);
 
+public sealed record CopyBudgetsResponse(
+    string From,
+    string To,
+    [property: Description("Budgets created in the target month.")] IReadOnlyList<BudgetResponse> Created,
+    [property: Description("Categories that already had a budget in the target month.")] int Skipped);
+
 public sealed record BudgetAlert(
     int BudgetId,
     string CategoryName,

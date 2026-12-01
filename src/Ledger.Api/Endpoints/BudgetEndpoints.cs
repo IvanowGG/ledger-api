@@ -19,6 +19,9 @@ public static class BudgetEndpoints
         group.MapGet("/alerts", AlertsAsync)
             .WithSummary("Budgets at or over the warning threshold")
             .WithDescription("Defaults to the current month. Spending is counted in the default currency.");
+        group.MapPost("/copy", CopyAsync)
+            .WithSummary("Copy one month's budgets to another month")
+            .WithDescription("Query: from=yyyy-MM, to=yyyy-MM. Categories that already have a budget in the target month are skipped.");
         group.MapGet("/{id:int}", GetAsync).WithName("GetBudget").WithSummary("Get a budget with progress");
         group.MapPost("/", CreateAsync).WithSummary("Create a monthly budget for an expense category");
         group.MapPut("/{id:int}", UpdateAsync).WithSummary("Update a budget");
@@ -112,6 +115,42 @@ public static class BudgetEndpoints
                     : $"{b.CategoryName} has used {b.PercentUsed:0.#}% of its budget; {b.Remaining:0.00} {spending.DefaultCurrency} left."))
             .ToList();
         return TypedResults.Ok(alerts);
+    }
+
+    private static async Task<Results<Ok<CopyBudgetsResponse>, ValidationProblem>> CopyAsync(
+        LedgerDbContext db, SpendingService spending, string? from, string? to, CancellationToken ct)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (!YearMonth.TryParse(from, out var source))
+        {
+            errors["From"] = ["from must be formatted as yyyy-MM."];
+        }
+        if (!YearMonth.TryParse(to, out var target))
+        {
+            errors["To"] = ["to must be formatted as yyyy-MM."];
+        }
+        if (errors.Count == 0 && source == target)
+        {
+            errors["To"] = ["to must be a different month than from."];
+        }
+        if (errors.Count > 0)
+        {
+            return Problems.Validation(errors);
+        }
+
+        var existing = await db.Budgets.Where(b => b.Month == target.FirstDay).Select(b => b.CategoryId).ToListAsync(ct);
+        var sourceBudgets = await db.Budgets.AsNoTracking().Where(b => b.Month == source.FirstDay).ToListAsync(ct);
+        var copies = sourceBudgets
+            .Where(b => !existing.Contains(b.CategoryId))
+            .Select(b => new Budget { CategoryId = b.CategoryId, Month = target.FirstDay, LimitMinor = b.LimitMinor })
+            .ToList();
+
+        db.Budgets.AddRange(copies);
+        await db.SaveChangesAsync(ct);
+
+        var ids = copies.Select(c => c.Id).ToList();
+        var created = await BuildAsync(db.Budgets.Where(b => ids.Contains(b.Id)), spending, ct);
+        return TypedResults.Ok(new CopyBudgetsResponse(source.ToString(), target.ToString(), created, sourceBudgets.Count - copies.Count));
     }
 
     private static async Task<Results<Ok<BudgetResponse>, ProblemHttpResult>> GetAsync(

@@ -108,6 +108,35 @@ public sealed class BudgetAndReportTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await _api.Http.GetAsync($"/api/budgets/{budget.Id}", TestContext.Current.CancellationToken)).StatusCode);
     }
 
+    [Fact]
+    public async Task Budgets_can_be_copied_to_another_month()
+    {
+        var (food, rent, fun, _) = await SeedAsync();
+        await _api.CreateBudgetAsync(food.Id, "2026-02", 300m);
+        await _api.CreateBudgetAsync(rent.Id, "2026-02", 1200m);
+        await _api.CreateBudgetAsync(rent.Id, "2026-03", 1500m);   // already set in March: must be kept
+
+        var response = await _api.PostAsync("/api/budgets/copy?from=2026-02&to=2026-03", new { });
+        var result = await _api.ReadAsync<CopyBudgetsResponse>(response);
+
+        Assert.Equal(1, result.Skipped);
+        var copied = Assert.Single(result.Created);
+        Assert.Equal(("Food", "2026-03", 300m, 275.50m), (copied.CategoryName, copied.Month, copied.Limit, copied.Spent));
+        var march = await _api.GetAsync<List<BudgetResponse>>("/api/budgets?month=2026-03");
+        Assert.Equal(1500m, march.Single(b => b.CategoryName == "Rent").Limit);
+        Assert.DoesNotContain(march, b => b.CategoryName == fun.Name);
+    }
+
+    [Theory]
+    [InlineData("/api/budgets/copy?from=2026-02")]
+    [InlineData("/api/budgets/copy?from=2026-02&to=2026-02")]
+    [InlineData("/api/budgets/copy?from=feb&to=2026-03")]
+    public async Task Copy_validates_months(string url)
+    {
+        var response = await _api.PostAsync(url, new { });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     // ---------- reports ----------
 
     [Fact]
