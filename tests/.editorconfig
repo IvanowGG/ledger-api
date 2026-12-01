@@ -1,0 +1,5 @@
+[*.cs]
+# Test names use underscores for readability (Method_scenario_result).
+dotnet_diagnostic.CA1707.severity = none
+# Helper methods on the test host read better as instance members.
+dotnet_diagnostic.CA1822.severity = none
