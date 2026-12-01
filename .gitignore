@@ -1,0 +1,39 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+coverage/
+publish/
+
+# node / other build output
+node_modules/
+dist/
+
+# data & secrets
+*.db
+*.db-shm
+*.db-wal
+data/
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# logs & OS
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# AI tooling (never commit)
+.claude/
+CLAUDE.md
+AGENTS.md
+.iway/
+*.skill
+skills/
+.cursor/
