@@ -62,6 +62,7 @@ app.MapHealthChecks("/health");
 app.MapAccountEndpoints();
 app.MapCategoryEndpoints();
 app.MapTransactionEndpoints();
+app.MapTransferEndpoints();
 app.MapBudgetEndpoints();
 app.MapReportEndpoints();
 
