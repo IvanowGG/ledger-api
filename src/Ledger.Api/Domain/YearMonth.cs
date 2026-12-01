@@ -24,6 +24,9 @@ public readonly record struct YearMonth(int Year, int Month) : IComparable<YearM
         return true;
     }
 
+    public static YearMonth Parse(string value) =>
+        TryParse(value, out var result) ? result : throw new FormatException($"'{value}' is not a yyyy-MM month.");
+
     public int CompareTo(YearMonth other) => FirstDay.CompareTo(other.FirstDay);
 
     public static bool operator <(YearMonth left, YearMonth right) => left.CompareTo(right) < 0;
