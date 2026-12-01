@@ -10,7 +10,7 @@ public static class DatabaseExtensions
     public static IServiceCollection AddLedgerDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString(ConnectionStringName)
-            ?? "Data Source=data/ledger.db";
+            ?? "Data Source=ledger.db";
         EnsureDirectoryExists(connectionString);
         services.AddDbContext<LedgerDbContext>(options => options.UseSqlite(connectionString));
         return services;
